@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- INTENTIONAL BUG 10: static title that never changes per page. -->
+    <title>BlogBase Workshop App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('search') }}">Search</a>
+        <!-- INTENTIONAL BUG 11: misspelled class name so intended style does not apply. -->
+        <a class="loing-link" href="{{ url_for('login') }}">Login</a>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- INTENTIONAL BUG 12: hardcoded old copyright year. -->
+    <footer class="footer">© 2019 BlogBase Workshop</footer>
+</body>
+</html>

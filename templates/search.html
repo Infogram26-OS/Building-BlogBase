@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Search Posts</h1>
+<form method="get" action="{{ url_for('search') }}" class="search-form">
+    <input class="search-input" type="text" name="q" value="{{ query }}" placeholder="Search by title" />
+    <button type="submit">Search</button>
+</form>
+
+{% if query %}
+<h2>Results for "{{ query }}"</h2>
+{% endif %}
+
+{% for post in results %}
+<article class="card">
+    <h3><a href="{{ url_for('post_detail', post_id=post.id) }}">{{ post.title }}</a></h3>
+    <p>By {{ post.author }} — Likes: {{ post.likes }}</p>
+</article>
+{% else %}
+<p>No matching posts found.</p>
+{% endfor %}
+{% endblock %}

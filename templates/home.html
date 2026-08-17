@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>All Posts</h1>
+{% for post in posts %}
+<article class="card">
+    <h2><a href="{{ url_for('post_detail', post_id=post.id) }}">{{ post.title }}</a></h2>
+    <p>Author: {{ post.author }}</p>
+    <p>Likes: {{ post.likes }}</p>
+    <p>Comments: {{ post.comment_count }}</p>
+    <form action="{{ url_for('like_post', post_id=post.id) }}" method="post">
+        <button type="submit">Like</button>
+    </form>
+</article>
+{% else %}
+<p>No posts yet.</p>
+{% endfor %}
+{% endblock %}

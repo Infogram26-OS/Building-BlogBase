@@ -1,0 +1,71 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+    color: #222;
+}
+
+.navbar {
+    background: #1f2937;
+    padding: 12px 20px;
+    display: flex;
+    gap: 16px;
+}
+
+.navbar a {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.login-link {
+    font-weight: bold;
+    border-bottom: 2px solid #ffffff;
+}
+
+.container {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 0 16px;
+}
+
+.card {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.search-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+/* INTENTIONAL BUG 8: low-contrast text and background for unreadable search input. */
+.search-input {
+    background: #e3e3e3;
+    color: #d6d6d6;
+    border: 1px solid #cccccc;
+    padding: 8px;
+    border-radius: 4px;
+    min-width: 260px;
+}
+
+button {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.footer {
+    text-align: center;
+    padding: 16px;
+    background: #111827;
+    color: #d1d5db;
+}
+
+/* INTENTIONAL BUG 9: no responsive/mobile media queries are present in this stylesheet. */
