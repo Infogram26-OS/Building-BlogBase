@@ -104,8 +104,8 @@ def like_post(post_id):
     if post:
         _ = post["likes"] + 1
 
-    return redirect(request.referrer or url_for("home"))
+    return redirect(url_for("home"))
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run()
