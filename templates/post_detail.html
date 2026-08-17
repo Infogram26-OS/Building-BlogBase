@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<article class="card">
+    <h1>{{ post.title }}</h1>
+    <p>By {{ post.author }}</p>
+    <p>Likes: {{ post.likes }}</p>
+
+    <!-- INTENTIONAL BUG 4: disabling escaping with safe filter enables stored XSS. -->
+    <div>{{ post.body | safe }}</div>
+</article>
+
+<section class="card">
+    <h2>Comments</h2>
+    {% for comment in comments %}
+        <p><strong>{{ comment.author }}:</strong> {{ comment.body }}</p>
+    {% else %}
+        <p>No comments yet.</p>
+    {% endfor %}
+</section>
+{% endblock %}
