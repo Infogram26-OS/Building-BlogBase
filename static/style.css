@@ -1,0 +1,97 @@
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    margin: 0;
+    background: #f7f7f9;
+    color: #222;
+}
+
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1a1a2e;
+    padding: 14px 24px;
+}
+
+.logo {
+    color: #fff;
+    font-weight: bold;
+    font-size: 1.3rem;
+    text-decoration: none;
+}
+
+/* BUG (ui/ux, #9): low contrast — light grey text on light grey
+   background, hard to read, especially on projectors/bad monitors. */
+.search-form input {
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    color: #d8d8d8;
+    background: #eeeeee;
+}
+
+.search-form button {
+    padding: 6px 14px;
+    margin-left: 6px;
+}
+
+/* BUG: class name typo means this link style never applies
+   (see base.html: class="loing-link") */
+.login-link {
+    color: #fff;
+    text-decoration: none;
+}
+
+.container {
+    max-width: 720px;
+    margin: 30px auto;
+    padding: 0 16px;
+}
+
+.post-card {
+    background: #fff;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.post-card h2 a {
+    color: #1a1a2e;
+    text-decoration: none;
+}
+
+.meta {
+    color: #888;
+    font-size: 0.85rem;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #999;
+    font-size: 0.8rem;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    max-width: 300px;
+}
+
+.login-form input {
+    margin-bottom: 12px;
+    padding: 8px;
+}
+
+.error {
+    color: #c0392b;
+}
+
+.hint {
+    font-size: 0.8rem;
+    color: #888;
+}
+
+/* BUG (accessibility, missing here on purpose): no @media query at all —
+   layout doesn't adapt on narrow/mobile screens. */
