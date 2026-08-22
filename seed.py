@@ -1,9 +1,9 @@
 """Creates blog.db with sample posts, comments, and users."""
 import sqlite3
 import os
+from werkzeug.security import generate_password_hash
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "blog.db")
-
 
 def seed_database():
     if os.path.exists(DB_PATH):
@@ -61,12 +61,11 @@ def seed_database():
         "INSERT INTO comments (post_id, author, text) VALUES (?, ?, ?)", comments
     )
 
-    # NOTE: passwords are stored in plaintext here on purpose — this is
-    # part of the planted "broken auth" issue set for contributors to fix.
+    # Fixed plain text passwords
     users = [
-        ("admin", "admin123"),
-        ("priya", "priya123"),
-        ("arjun", "arjun123"),
+        ("admin", generate_password_hash("admin123")),
+        ("priya", generate_password_hash("priya123")),
+        ("arjun", generate_password_hash("arjun123")),
     ]
     c.executemany(
         "INSERT INTO users (username, password) VALUES (?, ?)", users
@@ -75,7 +74,6 @@ def seed_database():
     conn.commit()
     conn.close()
     print("Database seeded at", DB_PATH)
-
 
 if __name__ == "__main__":
     seed_database()
