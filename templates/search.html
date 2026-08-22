@@ -1,14 +1,50 @@
 {% extends "base.html" %}
+
+{% block title %}
+Search — BlogBase
+{% endblock %}
+
+
 {% block content %}
-<h1>Search results for "{{ query }}"</h1>
+
+<h1>
+    Search results for "{{ query }}"
+</h1>
+
+
 <div class="post-list">
+
     {% for post in results %}
+
     <div class="post-card">
-        <h2><a href="{{ url_for('post_detail', post_id=post.id) }}">{{ post.title }}</a></h2>
-        <p class="meta">by {{ post.author }}</p>
+
+        <h2>
+
+            <a
+                href="{{ url_for(
+                    'post_detail',
+                    post_id=post.id
+                ) }}"
+            >
+                {{ post.title }}
+            </a>
+
+        </h2>
+
+        <p class="meta">
+            by {{ post.author }}
+        </p>
+
     </div>
+
     {% else %}
-    <p>No posts found.</p>
+
+    <p>
+        No posts found.
+    </p>
+
     {% endfor %}
+
 </div>
+
 {% endblock %}
