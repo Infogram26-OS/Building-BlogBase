@@ -2,20 +2,34 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <!-- BUG (#10, good first issue): title never changes per page,
-         always says "BlogBase" even on post detail pages. -->
-    <title>BlogBase</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}BlogBase{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <nav class="navbar">
         <a href="{{ url_for('index') }}" class="logo">BlogBase</a>
+
         <form action="{{ url_for('search') }}" method="get" class="search-form">
-            <input type="text" name="q" placeholder="Search posts...">
+            <input
+                type="search"
+                name="q"
+                placeholder="Search posts..."
+                value="{{ request.args.get('q', '') }}"
+                maxlength="100"
+                aria-label="Search posts"
+            >
             <button type="submit">Search</button>
         </form>
-        <!-- BUG (good first issue): typo -->
-        <a href="{{ url_for('login') }}" class="loing-link">Login</a>
+
+        {% if session.get("user") %}
+            <span class="user-label">Hi, {{ session["user"] }}</span>
+            <form action="{{ url_for('logout') }}" method="post" class="inline-form">
+                <button type="submit" class="login-link">Logout</button>
+            </form>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="login-link">Login</a>
+        {% endif %}
     </nav>
 
     <main class="container">
@@ -23,8 +37,7 @@
     </main>
 
     <footer>
-        <!-- BUG (good first issue): hardcoded old year instead of dynamic -->
-        <p>&copy; 2022 BlogBase. All rights reserved.</p>
+        <p>&copy; {{ current_year }} BlogBase. All rights reserved.</p>
     </footer>
 </body>
 </html>
