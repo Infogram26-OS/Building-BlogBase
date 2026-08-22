@@ -5,10 +5,9 @@
     <h1>{{ post.title }}</h1>
     <p class="meta">by {{ post.author }} &middot; {{ post.likes }} likes</p>
 
-    <!-- BUG (security / #4): |safe disables Jinja's auto-escaping,
-         rendering raw HTML from the database. Any post body containing
-         a <script> tag would execute — classic stored XSS. -->
-    <div class="post-body">{{ post.body|safe }}</div>
+    <!-- FIX (#4): removed |safe filter — Jinja now auto-escapes the
+         post body, preventing stored XSS from malicious post content. -->
+    <div class="post-body">{{ post.body }}</div>
 
     <form action="{{ url_for('like_post', post_id=post.id) }}" method="post">
         <button type="submit">👍 Like</button>
