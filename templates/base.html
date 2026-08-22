@@ -2,10 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <!-- BUG (#10, good first issue): title never changes per page,
-         always says "BlogBase" even on post detail pages. -->
-    <title>BlogBase</title>
+    <title>{% if title %}{{ title }} &mdash; {% endif %}BlogBase</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
     <nav class="navbar">
@@ -14,8 +13,7 @@
             <input type="text" name="q" placeholder="Search posts...">
             <button type="submit">Search</button>
         </form>
-        <!-- BUG (good first issue): typo -->
-        <a href="{{ url_for('login') }}" class="loing-link">Login</a>
+        <a href="{{ url_for('login') }}" class="login-link">Login</a>
     </nav>
 
     <main class="container">
@@ -23,8 +21,7 @@
     </main>
 
     <footer>
-        <!-- BUG (good first issue): hardcoded old year instead of dynamic -->
-        <p>&copy; 2022 BlogBase. All rights reserved.</p>
+        <p>&copy; {{ current_year }} BlogBase. All rights reserved.</p>
     </footer>
 </body>
 </html>

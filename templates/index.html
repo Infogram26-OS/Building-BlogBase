@@ -10,4 +10,18 @@
     </div>
     {% endfor %}
 </div>
+
+{% if total_pages > 1 %}
+<div class="pagination" style="margin-top: 20px; display: flex; gap: 10px;">
+    {% if page > 1 %}
+    <a href="{{ url_for('index', page=page-1) }}">&laquo; Previous</a>
+    {% endif %}
+    
+    <span>Page {{ page }} of {{ total_pages }}</span>
+    
+    {% if page < total_pages %}
+    <a href="{{ url_for('index', page=page+1) }}">Next &raquo;</a>
+    {% endif %}
+</div>
+{% endif %}
 {% endblock %}
