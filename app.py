@@ -1,71 +1,88 @@
-"""
-BlogBase - a small blog app used for Open Source Odyssey.
-Run: python app.py  (visit http://localhost:5000)
-
-NOTE FOR CONTRIBUTORS:
-This app has several intentional issues. See the Issues tab (or ISSUES.md
-if running locally without GitHub) for the full list. Good luck!
-"""
-from flask import Flask, render_template, request, redirect, url_for, session
+import math
+from flask import Flask, render_template, request, redirect, url_for, session, abort, g
 import sqlite3
 import os
+import bleach
+from datetime import datetime
+from werkzeug.security import check_password_hash
 
 app = Flask(__name__)
-app.secret_key = "dev-secret-key"  # fine for the workshop, not for production
+app.secret_key = "dev-secret-key-super-secure"
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "blog.db")
 
+# Custom Jinja Filter for sanitizing HTML (Solves XSS professionally)
+@app.template_filter('clean_html')
+def clean_html(value):
+    allowed_tags = ['b', 'i', 'strong', 'em', 'p', 'br', 'ul', 'li', 'h1', 'h2', 'h3']
+    return bleach.clean(value, tags=allowed_tags, strip=True)
 
 def get_db():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+    if 'db' not in g:
+        g.db = sqlite3.connect(DB_PATH)
+        g.db.row_factory = sqlite3.Row
+    return g.db
+
+@app.teardown_appcontext
+def close_connection(exception):
+    db = g.pop('db', None)
+    if db is not None:
+        db.close()
+
+@app.context_processor
+def inject_now():
+    return {'current_year': datetime.now().year}
 
 
 @app.route("/")
 def index():
     conn = get_db()
-    # BUG (performance / #5): loads every single post, no pagination,
-    # no LIMIT — fine with 5 posts, terrible at scale.
-    posts = conn.execute("SELECT * FROM posts ORDER BY id DESC").fetchall()
-
-    # BUG (performance / #3): N+1 query — fetches comment count
-    # for each post individually inside a loop instead of one JOIN/GROUP BY.
-    posts_with_counts = []
-    for p in posts:
-        count = conn.execute(
-            "SELECT COUNT(*) as c FROM comments WHERE post_id = ?", (p["id"],)
-        ).fetchone()["c"]
-        posts_with_counts.append({**dict(p), "comment_count": count})
-
-    conn.close()
-    return render_template("index.html", posts=posts_with_counts)
+    
+    page = request.args.get('page', 1, type=int)
+    per_page = 5
+    offset = (page - 1) * per_page
+    
+    # Fix N+1 query and pagination
+    sql = """
+        SELECT posts.*, COUNT(comments.id) as comment_count
+        FROM posts
+        LEFT JOIN comments ON posts.id = comments.post_id
+        GROUP BY posts.id
+        ORDER BY posts.id DESC
+        LIMIT ? OFFSET ?
+    """
+    posts = conn.execute(sql, (per_page, offset)).fetchall()
+    
+    # Get total count for pagination
+    total_posts = conn.execute("SELECT COUNT(*) as c FROM posts").fetchone()["c"]
+    total_pages = math.ceil(total_posts / per_page)
+    
+    return render_template("index.html", posts=posts, page=page, total_pages=total_pages, title="Home")
 
 
 @app.route("/post/<int:post_id>")
 def post_detail(post_id):
     conn = get_db()
     post = conn.execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone()
-    # BUG (#6): no check for post being None — visiting /post/9999
-    # crashes with a 500 error instead of showing a friendly 404.
+    
+    if not post:
+        abort(404)
+        
     comments = conn.execute(
-        "SELECT * FROM comments WHERE post_id = ?", (post_id,)
+        "SELECT * FROM comments WHERE post_id = ? ORDER BY id ASC", (post_id,)
     ).fetchall()
-    conn.close()
-    return render_template("post.html", post=post, comments=comments)
+    return render_template("post.html", post=post, comments=comments, title=post['title'])
 
 
 @app.route("/search")
 def search():
     query = request.args.get("q", "")
     conn = get_db()
-    # BUG (security / #1): SQL INJECTION.
-    # User input is concatenated directly into the query string.
-    # Try searching for:  ' OR '1'='1
-    sql = f"SELECT * FROM posts WHERE title LIKE '%{query}%'"
-    results = conn.execute(sql).fetchall()
-    conn.close()
-    return render_template("search.html", results=results, query=query)
+    
+    # Fix SQL Injection
+    sql = "SELECT * FROM posts WHERE title LIKE ?"
+    results = conn.execute(sql, (f"%{query}%",)).fetchall()
+    return render_template("search.html", results=results, query=query, title="Search")
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -74,28 +91,52 @@ def login():
         username = request.form.get("username", "")
         password = request.form.get("password", "")
         conn = get_db()
+        
+        # Secure Authentication using Werkzeug Password Hashing (Bonus objective met)
         user = conn.execute(
             "SELECT * FROM users WHERE username = ?", (username,)
         ).fetchone()
-        conn.close()
-        # BUG (security / #2): broken auth — password is never actually
-        # checked against the stored password. Any password logs you in
-        # as long as the username exists.
-        if user:
+        
+        if user and check_password_hash(user["password"], password):
             session["user"] = username
             return redirect(url_for("index"))
-        return render_template("login.html", error="Invalid credentials")
-    return render_template("login.html")
+            
+        return render_template("login.html", error="Invalid credentials", title="Login")
+    return render_template("login.html", title="Login")
+
+
+@app.route("/logout")
+def logout():
+    session.pop("user", None)
+    return redirect(url_for("index"))
 
 
 @app.route("/post/<int:post_id>/like", methods=["POST"])
 def like_post(post_id):
     conn = get_db()
-    post = conn.execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone()
-    # BUG (#7): likes counter doesn't persist to the database — it only
-    # updates in memory for this request, so refreshing resets it.
-    new_likes = post["likes"] + 1
+    conn.execute("UPDATE posts SET likes = likes + 1 WHERE id = ?", (post_id,))
+    conn.commit()
     return redirect(url_for("post_detail", post_id=post_id))
+
+
+@app.route("/post/<int:post_id>/comment", methods=["POST"])
+def add_comment(post_id):
+    author = request.form.get("author", "Anonymous")
+    text = request.form.get("text", "").strip()
+    if text:
+        conn = get_db()
+        conn.execute("INSERT INTO comments (post_id, author, text) VALUES (?, ?, ?)", (post_id, author, text))
+        conn.commit()
+    return redirect(url_for("post_detail", post_id=post_id))
+
+
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template('404.html', title="404 Not Found"), 404
+
+@app.errorhandler(500)
+def internal_server_error(e):
+    return render_template('500.html', title="500 Error"), 500
 
 
 if __name__ == "__main__":

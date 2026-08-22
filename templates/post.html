@@ -1,27 +1,31 @@
 {% extends "base.html" %}
 {% block content %}
-{% if post %}
 <article>
     <h1>{{ post.title }}</h1>
     <p class="meta">by {{ post.author }} &middot; {{ post.likes }} likes</p>
 
-    <!-- BUG (security / #4): |safe disables Jinja's auto-escaping,
-         rendering raw HTML from the database. Any post body containing
-         a <script> tag would execute — classic stored XSS. -->
-    <div class="post-body">{{ post.body|safe }}</div>
+    <div class="post-body">{{ post.body|clean_html|safe }}</div>
 
-    <form action="{{ url_for('like_post', post_id=post.id) }}" method="post">
+    <form action="{{ url_for('like_post', post_id=post.id) }}" method="post" style="margin-top: 20px;">
         <button type="submit">👍 Like</button>
     </form>
 
-    <h3>Comments</h3>
+    <h3 style="margin-top: 40px;">Comments</h3>
     <ul class="comments">
         {% for c in comments %}
         <li><strong>{{ c.author }}:</strong> {{ c.text }}</li>
+        {% else %}
+        <li>No comments yet.</li>
         {% endfor %}
     </ul>
+    
+    <div style="margin-top: 20px; padding: 15px; background: #f0f0f0; border-radius: 5px;">
+        <h4>Add a Comment</h4>
+        <form action="{{ url_for('add_comment', post_id=post.id) }}" method="post" style="display: flex; flex-direction: column; gap: 10px; max-width: 400px;">
+            <input type="text" name="author" placeholder="Your Name" required>
+            <textarea name="text" placeholder="Your comment..." rows="3" required></textarea>
+            <button type="submit" style="align-self: flex-start;">Submit Comment</button>
+        </form>
+    </div>
 </article>
-{% else %}
-<p>Post not found.</p>
-{% endif %}
 {% endblock %}
