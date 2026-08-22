@@ -1,97 +1,408 @@
+/* ==========================================
+   GLOBAL
+   ========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
 body {
-    font-family: 'Segoe UI', Arial, sans-serif;
+    font-family: "Segoe UI", Arial, sans-serif;
     margin: 0;
     background: #f7f7f9;
     color: #222;
 }
 
+
+/* ==========================================
+   NAVBAR
+   ========================================== */
+
 .navbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
+
+    gap: 16px;
+
     background: #1a1a2e;
+
     padding: 14px 24px;
 }
 
 .logo {
     color: #fff;
+
     font-weight: bold;
+
     font-size: 1.3rem;
+
     text-decoration: none;
+
+    white-space: nowrap;
 }
 
-/* BUG (ui/ux, #9): low contrast — light grey text on light grey
-   background, hard to read, especially on projectors/bad monitors. */
+
+/* ==========================================
+   SEARCH
+   ========================================== */
+
+.search-form {
+    display: flex;
+
+    flex: 1;
+
+    justify-content: center;
+
+    max-width: 500px;
+}
+
 .search-form input {
-    padding: 6px 10px;
-    border: 1px solid #ccc;
+    width: 100%;
+
+    padding: 8px 10px;
+
+    border: 1px solid #aaa;
+
     border-radius: 4px;
-    color: #d8d8d8;
-    background: #eeeeee;
+
+    /*
+       FIX #9:
+
+       Old:
+       color: #d8d8d8;
+       background: #eeeeee;
+
+       New:
+       dark text on light background.
+    */
+
+    color: #222;
+
+    background: #fff;
+
+    font-size: 0.95rem;
+}
+
+.search-form input::placeholder {
+    color: #555;
+}
+
+.search-form input:focus {
+    outline: 2px solid #4d7cff;
+    outline-offset: 1px;
 }
 
 .search-form button {
-    padding: 6px 14px;
+    padding: 8px 14px;
+
     margin-left: 6px;
+
+    border: none;
+
+    border-radius: 4px;
+
+    cursor: pointer;
 }
 
-/* BUG: class name typo means this link style never applies
-   (see base.html: class="loing-link") */
+
+/* ==========================================
+   LOGIN LINK
+   ========================================== */
+
 .login-link {
     color: #fff;
+
     text-decoration: none;
+
+    white-space: nowrap;
 }
 
+.login-link:hover {
+    text-decoration: underline;
+}
+
+
+/* ==========================================
+   MAIN CONTAINER
+   ========================================== */
+
 .container {
+    width: 100%;
+
     max-width: 720px;
+
     margin: 30px auto;
+
     padding: 0 16px;
 }
 
+
+/* ==========================================
+   POST CARD
+   ========================================== */
+
 .post-card {
     background: #fff;
+
     padding: 16px 20px;
+
     margin-bottom: 16px;
+
     border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+
+    box-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .post-card h2 a {
     color: #1a1a2e;
+
     text-decoration: none;
 }
 
+.post-card h2 a:hover {
+    text-decoration: underline;
+}
+
+
+/* ==========================================
+   META
+   ========================================== */
+
 .meta {
-    color: #888;
+    color: #666;
+
     font-size: 0.85rem;
 }
 
+
+/* ==========================================
+   POST BODY
+   ========================================== */
+
+.post-body {
+    line-height: 1.7;
+
+    margin: 20px 0;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   COMMENTS
+   ========================================== */
+
+.comments {
+    padding-left: 20px;
+}
+
+.comments li {
+    margin-bottom: 10px;
+
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   BUTTON
+   ========================================== */
+
+button {
+    cursor: pointer;
+}
+
+
+/* ==========================================
+   PAGINATION
+   ========================================== */
+
+.pagination {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 20px;
+
+    margin: 30px 0;
+}
+
+.pagination a {
+    display: inline-block;
+
+    padding: 8px 14px;
+
+    background: #1a1a2e;
+
+    color: #fff;
+
+    border-radius: 5px;
+
+    text-decoration: none;
+}
+
+.pagination a:hover {
+    background: #2d2d4d;
+}
+
+.pagination span {
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   FOOTER
+   ========================================== */
+
 footer {
     text-align: center;
+
     padding: 20px;
-    color: #999;
+
+    color: #666;
+
     font-size: 0.8rem;
 }
 
+
+/* ==========================================
+   LOGIN
+   ========================================== */
+
 .login-form {
     display: flex;
+
     flex-direction: column;
+
     max-width: 300px;
 }
 
 .login-form input {
     margin-bottom: 12px;
+
     padding: 8px;
+
+    border: 1px solid #aaa;
+
+    border-radius: 4px;
 }
+
+.login-form button {
+    padding: 9px;
+
+    border: none;
+
+    border-radius: 4px;
+
+    background: #1a1a2e;
+
+    color: white;
+}
+
+
+/* ==========================================
+   ERROR
+   ========================================== */
 
 .error {
     color: #c0392b;
+
+    font-weight: 600;
 }
 
-.hint {
-    font-size: 0.8rem;
-    color: #888;
+.error-page {
+    text-align: center;
+
+    padding: 60px 20px;
 }
 
-/* BUG (accessibility, missing here on purpose): no @media query at all —
-   layout doesn't adapt on narrow/mobile screens. */
+.error-page h1 {
+    font-size: 4rem;
+
+    margin: 0;
+}
+
+.error-page a {
+    color: #1a1a2e;
+
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   FIX #8 — RESPONSIVE DESIGN
+   ========================================== */
+
+@media (max-width: 700px) {
+
+    .navbar {
+        flex-direction: column;
+
+        align-items: stretch;
+
+        padding: 14px 16px;
+    }
+
+    .logo {
+        text-align: center;
+    }
+
+    .search-form {
+        width: 100%;
+
+        max-width: none;
+    }
+
+    .login-link {
+        text-align: center;
+    }
+
+    .container {
+        margin: 20px auto;
+
+        padding: 0 12px;
+    }
+
+    .post-card {
+        padding: 14px 16px;
+    }
+
+    .post-card h2 {
+        font-size: 1.25rem;
+    }
+
+    .pagination {
+        flex-wrap: wrap;
+
+        gap: 10px;
+    }
+
+}
+
+
+/* ==========================================
+   VERY SMALL SCREENS
+   ========================================== */
+
+@media (max-width: 420px) {
+
+    .search-form {
+        flex-direction: column;
+    }
+
+    .search-form button {
+        margin-left: 0;
+
+        margin-top: 8px;
+
+        width: 100%;
+    }
+
+    .pagination {
+        flex-direction: column;
+    }
+
+}

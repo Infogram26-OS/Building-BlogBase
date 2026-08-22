@@ -1,27 +1,87 @@
 {% extends "base.html" %}
+
+{% block title %}
+{{ post.title }} — BlogBase
+{% endblock %}
+
+
 {% block content %}
-{% if post %}
+
 <article>
-    <h1>{{ post.title }}</h1>
-    <p class="meta">by {{ post.author }} &middot; {{ post.likes }} likes</p>
 
-    <!-- BUG (security / #4): |safe disables Jinja's auto-escaping,
-         rendering raw HTML from the database. Any post body containing
-         a <script> tag would execute — classic stored XSS. -->
-    <div class="post-body">{{ post.body|safe }}</div>
+    <h1>
+        {{ post.title }}
+    </h1>
 
-    <form action="{{ url_for('like_post', post_id=post.id) }}" method="post">
-        <button type="submit">👍 Like</button>
+    <p class="meta">
+
+        by {{ post.author }}
+
+        &middot;
+
+        {{ post.likes }}
+        likes
+
+    </p>
+
+
+    <!-- FIX #4:
+         Do NOT use |safe.
+         Jinja automatically escapes HTML. -->
+
+    <div class="post-body">
+        {{ post.body }}
+    </div>
+
+
+    <!-- LIKE -->
+
+    <form
+        action="{{ url_for(
+            'like_post',
+            post_id=post.id
+        ) }}"
+        method="post"
+    >
+
+        <button type="submit">
+            👍 Like
+        </button>
+
     </form>
 
-    <h3>Comments</h3>
+
+    <!-- COMMENTS -->
+
+    <h3>
+        Comments
+    </h3>
+
+
     <ul class="comments">
+
         {% for c in comments %}
-        <li><strong>{{ c.author }}:</strong> {{ c.text }}</li>
+
+        <li>
+
+            <strong>
+                {{ c.author }}:
+            </strong>
+
+            {{ c.text }}
+
+        </li>
+
+        {% else %}
+
+        <li>
+            No comments yet.
+        </li>
+
         {% endfor %}
+
     </ul>
+
 </article>
-{% else %}
-<p>Post not found.</p>
-{% endif %}
+
 {% endblock %}

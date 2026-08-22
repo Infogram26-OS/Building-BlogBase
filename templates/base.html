@@ -1,30 +1,89 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <!-- BUG (#10, good first issue): title never changes per page,
-         always says "BlogBase" even on post detail pages. -->
-    <title>BlogBase</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <!-- FIX #10:
+         Every page can now provide its own title. -->
+    <title>
+        {% block title %}
+        BlogBase
+        {% endblock %}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
 </head>
+
 <body>
+
     <nav class="navbar">
-        <a href="{{ url_for('index') }}" class="logo">BlogBase</a>
-        <form action="{{ url_for('search') }}" method="get" class="search-form">
-            <input type="text" name="q" placeholder="Search posts...">
-            <button type="submit">Search</button>
+
+        <a
+            href="{{ url_for('index') }}"
+            class="logo"
+        >
+            BlogBase
+        </a>
+
+        <form
+            action="{{ url_for('search') }}"
+            method="get"
+            class="search-form"
+        >
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search posts..."
+                aria-label="Search posts"
+            >
+
+            <button type="submit">
+                Search
+            </button>
+
         </form>
-        <!-- BUG (good first issue): typo -->
-        <a href="{{ url_for('login') }}" class="loing-link">Login</a>
+
+        <!-- FIX #11:
+             loing-link → login-link -->
+        <a
+            href="{{ url_for('login') }}"
+            class="login-link"
+        >
+            Login
+        </a>
+
     </nav>
 
     <main class="container">
-        {% block content %}{% endblock %}
+
+        {% block content %}
+        {% endblock %}
+
     </main>
 
+    <!-- FIX #12:
+         Current year is generated dynamically. -->
     <footer>
-        <!-- BUG (good first issue): hardcoded old year instead of dynamic -->
-        <p>&copy; 2022 BlogBase. All rights reserved.</p>
+
+        <p>
+            &copy; {{ current_year }} BlogBase.
+            All rights reserved.
+        </p>
+
     </footer>
+
 </body>
+
 </html>
