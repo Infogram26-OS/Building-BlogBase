@@ -1,6 +1,7 @@
 """Creates blog.db with sample posts, comments, and users."""
 import sqlite3
 import os
+from werkzeug.security import generate_password_hash
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "blog.db")
 
@@ -41,8 +42,8 @@ def seed_database():
     """)
 
     posts = [
-        ("Welcome to BlogBase", "This is our very first post. Glad to have you here!", "admin", 4),
-        ("Why Open Source Matters", "Open source software powers most of the modern internet.", "priya", 12),
+        ("Welcome to BlogBase", "This is our very first post. Glad to have you here! <br> <b>Enjoy reading!</b>", "admin", 4),
+        ("Why Open Source Matters", "Open source software powers most of the modern internet. It relies on <i>community</i>.", "priya", 12),
         ("Getting Started with Flask", "Flask is a lightweight Python web framework, great for small apps.", "arjun", 7),
         ("SQLite for Beginners", "SQLite is a simple file-based database, perfect for small projects.", "priya", 3),
         ("Five Tips for New Contributors", "Read the code first. Ask questions. Start small. Test your changes. Write clear commits.", "admin", 9),
@@ -61,12 +62,11 @@ def seed_database():
         "INSERT INTO comments (post_id, author, text) VALUES (?, ?, ?)", comments
     )
 
-    # NOTE: passwords are stored in plaintext here on purpose — this is
-    # part of the planted "broken auth" issue set for contributors to fix.
+    # SECURE PASSWORDS: Hash passwords properly instead of storing plaintext (Bonus for Issue #2)
     users = [
-        ("admin", "admin123"),
-        ("priya", "priya123"),
-        ("arjun", "arjun123"),
+        ("admin", generate_password_hash("admin123")),
+        ("priya", generate_password_hash("priya123")),
+        ("arjun", generate_password_hash("arjun123")),
     ]
     c.executemany(
         "INSERT INTO users (username, password) VALUES (?, ?)", users
@@ -74,7 +74,7 @@ def seed_database():
 
     conn.commit()
     conn.close()
-    print("Database seeded at", DB_PATH)
+    print("Database seeded securely at", DB_PATH)
 
 
 if __name__ == "__main__":
