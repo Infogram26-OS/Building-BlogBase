@@ -24,30 +24,37 @@ def get_db():
 
 @app.route("/")
 def index():
+    page = request.args.get("page", 1, type=int)
+    per_page = 10
+    offset = (page - 1) * per_page
+
     conn = get_db()
-    # BUG (performance / #5): loads every single post, no pagination,
-    # no LIMIT — fine with 5 posts, terrible at scale.
-    posts = conn.execute("SELECT * FROM posts ORDER BY id DESC").fetchall()
-
-    # BUG (performance / #3): N+1 query — fetches comment count
-    # for each post individually inside a loop instead of one JOIN/GROUP BY.
-    posts_with_counts = []
-    for p in posts:
-        count = conn.execute(
-            "SELECT COUNT(*) as c FROM comments WHERE post_id = ?", (p["id"],)
-        ).fetchone()["c"]
-        posts_with_counts.append({**dict(p), "comment_count": count})
-
+    # FIX (#3 + #5): single JOIN query instead of N+1, plus LIMIT/OFFSET
+    # for pagination instead of loading every post.
+    posts = conn.execute("""
+        SELECT p.*, COUNT(c.id) as comment_count
+        FROM posts p
+        LEFT JOIN comments c ON c.post_id = p.id
+        GROUP BY p.id
+        ORDER BY p.id DESC
+        LIMIT ? OFFSET ?
+    """, (per_page, offset)).fetchall()
     conn.close()
-    return render_template("index.html", posts=posts_with_counts)
+
+    posts = [dict(p) for p in posts]
+    return render_template("index.html", posts=posts, page=page)
 
 
 @app.route("/post/<int:post_id>")
 def post_detail(post_id):
     conn = get_db()
     post = conn.execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone()
-    # BUG (#6): no check for post being None — visiting /post/9999
-    # crashes with a 500 error instead of showing a friendly 404.
+
+    # FIX (#6): handle missing post with a proper 404 instead of crashing.
+    if post is None:
+        conn.close()
+        return render_template("404.html"), 404
+
     comments = conn.execute(
         "SELECT * FROM comments WHERE post_id = ?", (post_id,)
     ).fetchall()
@@ -59,11 +66,10 @@ def post_detail(post_id):
 def search():
     query = request.args.get("q", "")
     conn = get_db()
-    # BUG (security / #1): SQL INJECTION.
-    # User input is concatenated directly into the query string.
-    # Try searching for:  ' OR '1'='1
-    sql = f"SELECT * FROM posts WHERE title LIKE '%{query}%'"
-    results = conn.execute(sql).fetchall()
+    # FIX (#1): parameterized query instead of string formatting —
+    # prevents SQL injection.
+    sql = "SELECT * FROM posts WHERE title LIKE ?"
+    results = conn.execute(sql, (f"%{query}%",)).fetchall()
     conn.close()
     return render_template("search.html", results=results, query=query)
 
@@ -78,12 +84,14 @@ def login():
             "SELECT * FROM users WHERE username = ?", (username,)
         ).fetchone()
         conn.close()
-        # BUG (security / #2): broken auth — password is never actually
-        # checked against the stored password. Any password logs you in
-        # as long as the username exists.
-        if user:
+
+        # FIX (#2): actually verify the password instead of trusting
+        # username alone. Passwords are stored in plaintext (see seed.py),
+        # so a direct comparison is correct here.
+        if user and user["password"] == password:
             session["user"] = username
             return redirect(url_for("index"))
+
         return render_template("login.html", error="Invalid credentials")
     return render_template("login.html")
 
@@ -91,10 +99,11 @@ def login():
 @app.route("/post/<int:post_id>/like", methods=["POST"])
 def like_post(post_id):
     conn = get_db()
-    post = conn.execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone()
-    # BUG (#7): likes counter doesn't persist to the database — it only
-    # updates in memory for this request, so refreshing resets it.
-    new_likes = post["likes"] + 1
+    # FIX (#7): persist the like to the database with an UPDATE +
+    # commit, instead of only updating an in-memory variable.
+    conn.execute("UPDATE posts SET likes = likes + 1 WHERE id = ?", (post_id,))
+    conn.commit()
+    conn.close()
     return redirect(url_for("post_detail", post_id=post_id))
 
 
