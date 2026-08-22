@@ -1,43 +1,118 @@
 {% extends "base.html" %}
 
-{% block title %}Latest Posts — BlogBase{% endblock %}
+{% block title %}
+Latest Posts — BlogBase
+{% endblock %}
+
 
 {% block content %}
+
 <h1>Latest Posts</h1>
 
+
 <div class="post-list">
+
     {% for post in posts %}
+
     <div class="post-card">
+
         <h2>
-            <a href="{{ url_for('post_detail', post_id=post['id']) }}">
+
+            <a
+                href="{{ url_for(
+                    'post_detail',
+                    post_id=post['id']
+                ) }}"
+            >
                 {{ post['title'] }}
             </a>
+
         </h2>
 
+
         <p class="meta">
-            by {{ post['author'] }}
-            &middot; {{ post['comment_count'] }} comments
-            &middot; {{ post['likes'] }} likes
+
+            By {{ post['author'] }}
+
+            &middot;
+
+            {{ post['comment_count'] }}
+            comments
+
+            &middot;
+
+            {{ post['likes'] }}
+            likes
+
         </p>
 
-        <p>{{ post['body'][:120] }}{% if post['body']|length > 120 %}...{% endif %}</p>
+
+        <p>
+
+            {{ post['body'][:120] }}
+
+            {% if post['body']|length > 120 %}
+                ...
+            {% endif %}
+
+        </p>
+
     </div>
+
     {% else %}
-    <p>No posts found.</p>
+
+    <p>
+        No posts found.
+    </p>
+
     {% endfor %}
+
 </div>
 
+
 {% if total_pages > 1 %}
-<nav class="pagination" aria-label="Post pagination">
+
+<nav
+    class="pagination"
+    aria-label="Post pagination"
+>
+
     {% if page > 1 %}
-        <a href="{{ url_for('index', page=page - 1) }}">← Previous</a>
+
+    <a
+        href="{{ url_for(
+            'index',
+            page=page - 1
+        ) }}"
+    >
+        ← Previous
+    </a>
+
     {% endif %}
 
-    <span>Page {{ page }} of {{ total_pages }}</span>
+
+    <span>
+        Page {{ page }}
+        of
+        {{ total_pages }}
+    </span>
+
 
     {% if page < total_pages %}
-        <a href="{{ url_for('index', page=page + 1) }}">Next →</a>
+
+    <a
+        href="{{ url_for(
+            'index',
+            page=page + 1
+        ) }}"
+    >
+        Next →
+    </a>
+
     {% endif %}
+
 </nav>
+
 {% endif %}
+
 {% endblock %}
