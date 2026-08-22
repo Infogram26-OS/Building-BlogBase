@@ -1,13 +1,64 @@
 {% extends "base.html" %}
+
 {% block content %}
+
 <h1>Latest Posts</h1>
+
 <div class="post-list">
+
     {% for post in posts %}
+
     <div class="post-card">
-        <h2><a href="{{ url_for('post_detail', post_id=post.id) }}">{{ post.title }}</a></h2>
-        <p class="meta">by {{ post.author }} &middot; {{ post.comment_count }} comments &middot; {{ post.likes }} likes</p>
+
+        <h2>
+            <a href="{{ url_for('post_detail', post_id=post.id) }}">
+                {{ post.title }}
+            </a>
+        </h2>
+
+        <p class="meta">
+            by {{ post.author }}
+            &middot;
+            {{ post.comment_count }} comments
+            &middot;
+            {{ post.likes }} likes
+        </p>
+
         <p>{{ post.body[:120] }}...</p>
+
     </div>
+
+    {% else %}
+
+    <p>No posts found.</p>
+
     {% endfor %}
+
 </div>
+
+
+{% if total_pages > 1 %}
+
+<div class="pagination">
+
+    {% if page > 1 %}
+        <a href="{{ url_for('index', page=page - 1) }}">
+            Previous
+        </a>
+    {% endif %}
+
+    <span>
+        Page {{ page }} of {{ total_pages }}
+    </span>
+
+    {% if page < total_pages %}
+        <a href="{{ url_for('index', page=page + 1) }}">
+            Next
+        </a>
+    {% endif %}
+
+</div>
+
+{% endif %}
+
 {% endblock %}

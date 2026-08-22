@@ -1,19 +1,23 @@
+
 """
 BlogBase - a small blog app used for Open Source Odyssey.
-Run: python app.py  (visit http://localhost:5000)
-
-NOTE FOR CONTRIBUTORS:
-This app has several intentional issues. See the Issues tab (or ISSUES.md
-if running locally without GitHub) for the full list. Good luck!
+Run: python app.py
 """
+
 from flask import Flask, render_template, request, redirect, url_for, session
 import sqlite3
 import os
+from datetime import datetime
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
-app.secret_key = "dev-secret-key"  # fine for the workshop, not for production
+app.secret_key = "dev-secret-key"
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "blog.db")
+
+@app.context_processor
+def inject_current_year():
+    return {"current_year": datetime.now().year}
 
 
 def get_db():
@@ -25,47 +29,97 @@ def get_db():
 @app.route("/")
 def index():
     conn = get_db()
-    # BUG (performance / #5): loads every single post, no pagination,
-    # no LIMIT — fine with 5 posts, terrible at scale.
-    posts = conn.execute("SELECT * FROM posts ORDER BY id DESC").fetchall()
 
-    # BUG (performance / #3): N+1 query — fetches comment count
-    # for each post individually inside a loop instead of one JOIN/GROUP BY.
-    posts_with_counts = []
-    for p in posts:
-        count = conn.execute(
-            "SELECT COUNT(*) as c FROM comments WHERE post_id = ?", (p["id"],)
-        ).fetchone()["c"]
-        posts_with_counts.append({**dict(p), "comment_count": count})
+    # Pagination
+    try:
+        page = max(1, int(request.args.get("page", 1)))
+    except ValueError:
+        page = 1
+
+    per_page = 10
+    offset = (page - 1) * per_page
+
+    # Single query for posts + comment counts.
+    posts = conn.execute(
+        """
+        SELECT
+            p.*,
+            COUNT(c.id) AS comment_count
+        FROM posts p
+        LEFT JOIN comments c ON c.post_id = p.id
+        GROUP BY p.id
+        ORDER BY p.id DESC
+        LIMIT ? OFFSET ?
+        """,
+        (per_page, offset),
+    ).fetchall()
+
+    # Total number of posts for pagination.
+    total_posts = conn.execute(
+        "SELECT COUNT(*) AS total FROM posts"
+    ).fetchone()["total"]
+
+    total_pages = (total_posts + per_page - 1) // per_page
 
     conn.close()
-    return render_template("index.html", posts=posts_with_counts)
+
+    return render_template(
+        "index.html",
+        posts=posts,
+        page=page,
+        total_pages=total_pages,
+    )
 
 
 @app.route("/post/<int:post_id>")
 def post_detail(post_id):
     conn = get_db()
-    post = conn.execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone()
-    # BUG (#6): no check for post being None — visiting /post/9999
-    # crashes with a 500 error instead of showing a friendly 404.
+
+    post = conn.execute(
+        "SELECT * FROM posts WHERE id = ?",
+        (post_id,),
+    ).fetchone()
+
+    # Proper 404 response for missing posts.
+    if post is None:
+        conn.close()
+        return render_template("404.html"), 404
+
     comments = conn.execute(
-        "SELECT * FROM comments WHERE post_id = ?", (post_id,)
+        "SELECT * FROM comments WHERE post_id = ? ORDER BY id ASC",
+        (post_id,),
     ).fetchall()
+
     conn.close()
-    return render_template("post.html", post=post, comments=comments)
+
+    return render_template(
+        "post.html",
+        post=post,
+        comments=comments,
+        page_title=post["title"],
+    )
 
 
 @app.route("/search")
 def search():
     query = request.args.get("q", "")
+
     conn = get_db()
-    # BUG (security / #1): SQL INJECTION.
-    # User input is concatenated directly into the query string.
-    # Try searching for:  ' OR '1'='1
-    sql = f"SELECT * FROM posts WHERE title LIKE '%{query}%'"
-    results = conn.execute(sql).fetchall()
+
+    # Parameterized query prevents SQL injection.
+    results = conn.execute(
+        "SELECT * FROM posts WHERE title LIKE ?",
+        (f"%{query}%",),
+    ).fetchall()
+
     conn.close()
-    return render_template("search.html", results=results, query=query)
+
+    return render_template(
+        "search.html",
+        results=results,
+        query=query,
+        page_title="Search",
+    )
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -73,33 +127,63 @@ def login():
     if request.method == "POST":
         username = request.form.get("username", "")
         password = request.form.get("password", "")
+
         conn = get_db()
+
         user = conn.execute(
-            "SELECT * FROM users WHERE username = ?", (username,)
+            "SELECT * FROM users WHERE username = ?",
+            (username,),
         ).fetchone()
+
         conn.close()
-        # BUG (security / #2): broken auth — password is never actually
-        # checked against the stored password. Any password logs you in
-        # as long as the username exists.
-        if user:
+
+        # Verify the password instead of only checking the username.
+        if user and check_password_hash(user["password"], password):
             session["user"] = username
             return redirect(url_for("index"))
-        return render_template("login.html", error="Invalid credentials")
-    return render_template("login.html")
+
+        return render_template(
+            "login.html",
+            error="Invalid credentials",
+            page_title="Login",
+        )
+
+    return render_template(
+        "login.html",
+        page_title="Login",
+    )
 
 
 @app.route("/post/<int:post_id>/like", methods=["POST"])
 def like_post(post_id):
     conn = get_db()
-    post = conn.execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone()
-    # BUG (#7): likes counter doesn't persist to the database — it only
-    # updates in memory for this request, so refreshing resets it.
-    new_likes = post["likes"] + 1
+
+    # Atomically increase the likes in the database.
+    cursor = conn.execute(
+        """
+        UPDATE posts
+        SET likes = likes + 1
+        WHERE id = ?
+        """,
+        (post_id,),
+    )
+
+    conn.commit()
+
+    # If no post was updated, show 404.
+    if cursor.rowcount == 0:
+        conn.close()
+        return render_template("404.html"), 404
+
+    conn.close()
+
     return redirect(url_for("post_detail", post_id=post_id))
 
 
 if __name__ == "__main__":
     if not os.path.exists(DB_PATH):
         from seed import seed_database
+
         seed_database()
+
     app.run(debug=True, port=5000)
