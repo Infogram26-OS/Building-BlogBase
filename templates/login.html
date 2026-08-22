@@ -1,13 +1,82 @@
 {% extends "base.html" %}
+
+
+{% block title %}
+
+Login — BlogBase
+
+{% endblock %}
+
+
 {% block content %}
-<h1>Login</h1>
-{% if error %}<p class="error">{{ error }}</p>{% endif %}
-<form method="post" class="login-form">
-    <label>Username</label>
-    <input type="text" name="username" required>
-    <label>Password</label>
-    <input type="password" name="password" required>
-    <button type="submit">Login</button>
+
+<h1>
+    Login
+</h1>
+
+
+{% if error %}
+
+<p class="error">
+    {{ error }}
+</p>
+
+{% endif %}
+
+
+<form
+    method="post"
+    class="login-form"
+>
+
+    <label for="username">
+        Username
+    </label>
+
+    <input
+        id="username"
+        type="text"
+        name="username"
+        maxlength="50"
+        required
+    >
+
+
+    <label for="password">
+        Password
+    </label>
+
+    <input
+        id="password"
+        type="password"
+        name="password"
+        required
+    >
+
+
+    <button type="submit">
+        Login
+    </button>
+
 </form>
-<p class="hint">Try username: priya, password: anything (see if you can spot why that works!)</p>
+
+
+<p class="hint">
+
+    Demo accounts:
+
+    <br>
+
+    admin / admin123
+
+    <br>
+
+    priya / priya123
+
+    <br>
+
+    arjun / arjun123
+
+</p>
+
 {% endblock %}
